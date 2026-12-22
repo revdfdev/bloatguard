@@ -1,0 +1,19 @@
+Package: bloatguard
+Version: 1.1.0
+Architecture: amd64
+Maintainer: revdfdev <mkodekar@zoho.com>
+Installed-Size: 27024
+Depends: adb | android-tools-adb, libgtk-3-0t64 | libgtk-3-0, libsecret-1-0
+Filename: pool/main/bloatguard_1.1.0_amd64.deb
+Size: 8597604
+MD5sum: 9a19d913a0a30a8efe757673da1e27a0
+SHA1: 9ff408596988bfcbed3f47a8fdba63f90ec2502f
+SHA256: 434c1b97c93de8678f8d1d3cd4f03b0b2f17a6eea51a075db1959aba3b06ffb9
+Section: utils
+Priority: optional
+Homepage: https://github.com/revdfdev/bloatguard
+Description: Safe Android debloater with OTA snapshots and UAD-ng sync
+ Cross-platform no-root Android debloater over ADB (desktop) and Shizuku
+ (Android) with post-action verification, scan-completeness guards,
+ JSON snapshots for OTA re-apply/rollback, and FOSS replacement suggestions.
+
