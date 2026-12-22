@@ -143,6 +143,12 @@ class BloatRepository {
           status: status,
           isUserApp: userSet.contains(pkg),
           lastUsedLabel: lastUsedMap[pkg],
+          source: entry.source,
+          sourceVersion: entry.sourceVersion,
+          confidence: entry.confidence,
+          androidVersions: entry.androidVersions,
+          testedDevices: entry.testedDevices,
+          dependencies: entry.dependencies,
         ),
       );
     }
