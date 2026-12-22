@@ -5,10 +5,10 @@ Maintainer: revdfdev <mkodekar@zoho.com>
 Installed-Size: 27024
 Depends: adb | android-tools-adb, libgtk-3-0t64 | libgtk-3-0, libsecret-1-0
 Filename: pool/main/bloatguard_1.1.0_amd64.deb
-Size: 8597208
-MD5sum: 2dff7caf026691f5f8246ff5cf766130
-SHA1: c4858f6f0b49115f5fbcfcad4c06c594b5ab7cea
-SHA256: e78fd7a177377c5262c26cc983f16c81d3454dcb58a778615d0580278380021e
+Size: 8597422
+MD5sum: b89578de611c06d8e482497ac125c0ed
+SHA1: c8e30f5eaa6d7b3ec8629eaf94bbfc6053001f03
+SHA256: d123604a2bc70075802cd12ef227cacf896b09e678627152a49b2f6dfd22021b
 Section: utils
 Priority: optional
 Homepage: https://github.com/revdfdev/bloatguard
