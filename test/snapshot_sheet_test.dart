@@ -12,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 
 class _StubDeviceProvider implements DeviceProvider {
+  final List<String> commands = [];
+
   @override
   bool get isDesktop => true;
 
@@ -39,8 +41,10 @@ class _StubDeviceProvider implements DeviceProvider {
   Future<bool> requestAccess() async => true;
 
   @override
-  Future<ShellResult> runShell(String command) async =>
-      const ShellResult(exitCode: 0, stdout: '', stderr: '');
+  Future<ShellResult> runShell(String command) async {
+    commands.add(command);
+    return const ShellResult(exitCode: 0, stdout: '', stderr: '');
+  }
 
   @override
   void selectDevice(String? serial) {}
@@ -186,6 +190,39 @@ void main() {
     expect(
       find.text('Device already matches this snapshot.'),
       findsOneWidget,
+    );
+  });
+
+  test('applySnapshotTargets skips unsafe packages on disable and uninstall', () async {
+    Get.reset();
+    Get.testMode = true;
+    final provider = _StubDeviceProvider();
+    final controller = HomeController(
+      DeviceService(provider: provider),
+      BloatRepository(provider),
+    );
+    controller.scanStatus.value = ScanStatus.complete;
+
+    const unsafePkg = DevicePackage(
+      packageName: 'com.android.systemui',
+      name: 'System UI',
+      vendor: 'AOSP',
+      category: 'AOSP',
+      safety: SafetyLevel.unsafe,
+      description: 'Core system UI',
+      status: PackageStatus.enabled,
+      isUserApp: false,
+    );
+
+    await controller.applySnapshotTargets([unsafePkg], DebloatAction.disable);
+    await controller.applySnapshotTargets(
+      [unsafePkg],
+      DebloatAction.uninstallUser0,
+    );
+
+    expect(
+      provider.commands.where((c) => c.contains('com.android.systemui')),
+      isEmpty,
     );
   });
 }

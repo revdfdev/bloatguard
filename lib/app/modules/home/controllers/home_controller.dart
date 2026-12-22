@@ -377,6 +377,7 @@ class HomeController extends GetxController {
   }) async {
     isBusy.value = true;
     var succeeded = 0;
+    var skippedUnsafe = 0;
     final failures = <String>[];
 
     try {
@@ -384,6 +385,11 @@ class HomeController extends GetxController {
         var action = overrideAction ?? actionForPackage(pkg);
         if (action == DebloatAction.uninstallUser0 && pkg.isUserApp) {
           action = DebloatAction.uninstallUserApp;
+        }
+        if (pkg.safety == SafetyLevel.unsafe &&
+            action != DebloatAction.restore) {
+          skippedUnsafe++;
+          continue;
         }
         try {
           await _repository.performAction(pkg, action);
@@ -395,16 +401,19 @@ class HomeController extends GetxController {
       selectedPackages.clear();
       await refreshAll();
 
+      if (Get.overlayContext == null) return;
+      final skippedNote =
+          skippedUnsafe > 0 ? ' Skipped $skippedUnsafe unsafe package(s).' : '';
       if (failures.isEmpty) {
         Get.snackbar(
           'app_title'.tr,
-          'Updated $succeeded package(s).',
+          'Updated $succeeded package(s).$skippedNote',
           snackPosition: SnackPosition.BOTTOM,
         );
       } else {
         Get.snackbar(
           'Partial failure ($succeeded ok, ${failures.length} failed)',
-          failures.first,
+          '${failures.first}$skippedNote',
           snackPosition: SnackPosition.BOTTOM,
           duration: const Duration(seconds: 5),
         );
