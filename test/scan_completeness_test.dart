@@ -73,35 +73,35 @@ class ConfigurableFakeDeviceProvider implements DeviceProvider {
         stderr: '',
       );
     }
-    if (command == 'pm list packages -e') {
+    if (command == 'pm list packages --user 0 -e') {
       return const ShellResult(
         exitCode: 0,
         stdout: 'package:com.facebook.appmanager\npackage:com.custom.forgotten\n',
         stderr: '',
       );
     }
-    if (command == 'pm list packages -d') {
+    if (command == 'pm list packages --user 0 -d') {
       return const ShellResult(
         exitCode: 0,
         stdout: 'package:com.google.android.youtube\n',
         stderr: '',
       );
     }
-    if (command == 'pm list packages -3') {
+    if (command == 'pm list packages --user 0 -3') {
       return const ShellResult(
         exitCode: 0,
         stdout: 'package:com.custom.forgotten\n',
         stderr: '',
       );
     }
-    if (command == 'pm list packages -s') {
+    if (command == 'pm list packages --user 0 -s') {
       return const ShellResult(
         exitCode: 0,
         stdout: 'package:com.unlisted.sys\n',
         stderr: '',
       );
     }
-    if (command == 'pm list packages -u') {
+    if (command == 'pm list packages --user 0 -u') {
       return const ShellResult(
         exitCode: 0,
         stdout:
@@ -140,7 +140,7 @@ void main() {
   test('returns partial scan when one required query fails', () async {
     final repo = BloatRepository(
       ConfigurableFakeDeviceProvider(
-        failingCommands: {'pm list packages -d'},
+        failingCommands: {'pm list packages --user 0 -d'},
       ),
     );
 
@@ -149,31 +149,34 @@ void main() {
     expect(result.status, ScanStatus.partial);
     expect(result.isComplete, isFalse);
     expect(result.failedQueries, hasLength(1));
-    expect(result.failedQueries.first.command, 'pm list packages -d');
+    expect(result.failedQueries.first.command, 'pm list packages --user 0 -d');
     expect(result.failedQueries.first.exitCode, 1);
     expect(
       result.failedQueries.first.message,
-      contains('Error executing pm list packages -d'),
+      contains('Error executing pm list packages --user 0 -d'),
     );
   });
 
   test('returns partial scan when optional -s query is required and fails', () async {
     final repo = BloatRepository(
       ConfigurableFakeDeviceProvider(
-        failingCommands: {'pm list packages -s'},
+        failingCommands: {'pm list packages --user 0 -s'},
       ),
     );
 
     final result = await repo.scanDevicePackages(includeUnlistedSystem: true);
 
     expect(result.status, ScanStatus.partial);
-    expect(result.failedQueries.map((q) => q.command), ['pm list packages -s']);
+    expect(
+      result.failedQueries.map((q) => q.command),
+      ['pm list packages --user 0 -s'],
+    );
   });
 
   test('records DeviceException from a required query as a failed query', () async {
     final repo = BloatRepository(
       ConfigurableFakeDeviceProvider(
-        throwingCommands: {'pm list packages -u'},
+        throwingCommands: {'pm list packages --user 0 -u'},
       ),
     );
 
@@ -181,7 +184,7 @@ void main() {
 
     expect(result.status, ScanStatus.partial);
     expect(result.failedQueries, hasLength(1));
-    expect(result.failedQueries.first.command, 'pm list packages -u');
+    expect(result.failedQueries.first.command, 'pm list packages --user 0 -u');
     expect(result.failedQueries.first.exitCode, -1);
     expect(result.failedQueries.first.message, contains('Timeout'));
   });
@@ -190,10 +193,10 @@ void main() {
     final repo = BloatRepository(
       ConfigurableFakeDeviceProvider(
         failingCommands: {
-          'pm list packages -e',
-          'pm list packages -d',
-          'pm list packages -3',
-          'pm list packages -u',
+          'pm list packages --user 0 -e',
+          'pm list packages --user 0 -d',
+          'pm list packages --user 0 -3',
+          'pm list packages --user 0 -u',
         },
       ),
     );
@@ -228,7 +231,7 @@ void main() {
     final repo = BloatRepository(
       ConfigurableFakeDeviceProvider(
         overrides: {
-          'pm list packages -e': const ShellResult(
+          'pm list packages --user 0 -e': const ShellResult(
             exitCode: 0,
             stdout:
                 '\nWARNING: noise\npackage:\npackage:com.facebook.appmanager\n  package:com.facebook.appmanager  \n',
@@ -251,7 +254,7 @@ void main() {
     Get.reset();
     Get.testMode = true;
     final provider = ConfigurableFakeDeviceProvider(
-      failingCommands: {'pm list packages -d'},
+      failingCommands: {'pm list packages --user 0 -d'},
     );
     final service = DeviceService(provider: provider);
     final repo = BloatRepository(provider);

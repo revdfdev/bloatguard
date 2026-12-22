@@ -9,6 +9,7 @@ class MultiUserFakeProvider implements DeviceProvider {
 
   final ShellResult? usersResult;
   final List<String> commands = [];
+  PackageStatus _simulatedStatus = PackageStatus.enabled;
 
   @override
   bool get isDesktop => true;
@@ -50,6 +51,50 @@ class MultiUserFakeProvider implements DeviceProvider {
                 'Users:\n\tUserInfo{0:Owner:4c13} running\n\tUserInfo{10:Work profile:1030}\n',
             stderr: '',
           );
+    }
+    if (command.startsWith('pm disable-user ')) {
+      _simulatedStatus = PackageStatus.disabled;
+      return const ShellResult(exitCode: 0, stdout: 'Success', stderr: '');
+    }
+    if (command.startsWith('pm uninstall -k ')) {
+      _simulatedStatus = PackageStatus.uninstalledSystem;
+      return const ShellResult(exitCode: 0, stdout: 'Success', stderr: '');
+    }
+    if (command.startsWith('pm uninstall ')) {
+      _simulatedStatus = PackageStatus.notInstalled;
+      return const ShellResult(exitCode: 0, stdout: 'Success', stderr: '');
+    }
+    if (command.startsWith('cmd package install-existing ') ||
+        command.startsWith('pm enable ')) {
+      _simulatedStatus = PackageStatus.enabled;
+      return const ShellResult(exitCode: 0, stdout: 'Success', stderr: '');
+    }
+    if (command.startsWith('pm list packages --user 10 -e ')) {
+      return ShellResult(
+        exitCode: 0,
+        stdout: _simulatedStatus == PackageStatus.enabled
+            ? 'package:com.example.app\n'
+            : '',
+        stderr: '',
+      );
+    }
+    if (command.startsWith('pm list packages --user 10 -d ')) {
+      return ShellResult(
+        exitCode: 0,
+        stdout: _simulatedStatus == PackageStatus.disabled
+            ? 'package:com.example.app\n'
+            : '',
+        stderr: '',
+      );
+    }
+    if (command.startsWith('pm list packages --user 10 -u ')) {
+      return ShellResult(
+        exitCode: 0,
+        stdout: _simulatedStatus != PackageStatus.notInstalled
+            ? 'package:com.example.app\n'
+            : '',
+        stderr: '',
+      );
     }
     if (command.startsWith('pm list packages')) {
       return const ShellResult(exitCode: 0, stdout: '', stderr: '');
@@ -149,8 +194,11 @@ void main() {
       userId: 10,
     );
 
+    final actionCommands = provider.commands
+        .where((c) => !c.startsWith('pm list packages'))
+        .toList();
     expect(
-      provider.commands,
+      actionCommands,
       equals([
         'pm disable-user --user 10 com.example.app',
         'pm uninstall -k --user 10 com.example.app',

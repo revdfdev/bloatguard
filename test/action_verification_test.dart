@@ -63,7 +63,7 @@ class VerifyingFakeProvider implements DeviceProvider {
         stderr: 'query failed',
       );
     }
-    if (command.startsWith('pm list packages -e ')) {
+    if (command.startsWith('pm list packages --user 0 -e ')) {
       final filter = command.split(' ').last;
       return ShellResult(
         exitCode: 0,
@@ -74,7 +74,7 @@ class VerifyingFakeProvider implements DeviceProvider {
         stderr: '',
       );
     }
-    if (command.startsWith('pm list packages -d ')) {
+    if (command.startsWith('pm list packages --user 0 -d ')) {
       final filter = command.split(' ').last;
       return ShellResult(
         exitCode: 0,
@@ -85,7 +85,7 @@ class VerifyingFakeProvider implements DeviceProvider {
         stderr: '',
       );
     }
-    if (command.startsWith('pm list packages -u ')) {
+    if (command.startsWith('pm list packages --user 0 -u ')) {
       final filter = command.split(' ').last;
       return ShellResult(
         exitCode: 0,
@@ -178,7 +178,7 @@ void main() {
   test('fails when restore exits 0 but verification query fails', () async {
     final provider = VerifyingFakeProvider(
       enabled: {'com.foo.bar'},
-      failingQuery: 'pm list packages -e com.foo.bar',
+      failingQuery: 'pm list packages --user 0 -e com.foo.bar',
     );
     final repo = BloatRepository(provider);
 
