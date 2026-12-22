@@ -19,26 +19,26 @@ class SafetyBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors =
         Theme.of(context).extension<SafetyColors>() ?? SafetyColors.light;
-    final (color, icon, shortLabel) = switch (safety) {
+    final (color, icon, shortLabelKey) = switch (safety) {
       SafetyLevel.recommended => (
           colors.recommended,
           Icons.check_circle,
-          'Recommended',
+          'safety_recommended_short',
         ),
       SafetyLevel.safe => (
           colors.safe,
           Icons.verified_outlined,
-          'Safe',
+          'safety_safe_short',
         ),
       SafetyLevel.caution => (
           colors.caution,
           Icons.warning_amber_rounded,
-          'Caution',
+          'safety_caution_short',
         ),
       SafetyLevel.unsafe => (
           colors.unsafe,
           Icons.dangerous_outlined,
-          'Not Safe',
+          'safety_unsafe_short',
         ),
     };
 
@@ -56,7 +56,7 @@ class SafetyBadge extends StatelessWidget {
           const SizedBox(width: 4),
           Flexible(
             child: Text(
-              compact ? shortLabel : safety.translationKey.tr,
+              compact ? shortLabelKey.tr : safety.translationKey.tr,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
