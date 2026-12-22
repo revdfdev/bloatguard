@@ -7,12 +7,28 @@ BloatGuard is the open-source, no-root Android debloater built for people who wa
 ---
 
 ## Install
-- **[GitHub Releases](https://github.com/revdfdev/bloatguard/releases/latest)**: signed Android APK and desktop builds
-- **ShizuStore**: search for BloatGuard
+
+### Android
+- **[GitHub Releases](https://github.com/revdfdev/bloatguard/releases/latest)**: signed `bloatguard-1.1.0-release.apk`
+- **ShizuStore**: PR open ([awesome-shizuku#228](https://github.com/timschneeb/awesome-shizuku/pull/228))
 - **F-Droid / IzzyOnDroid**: metadata included in `release/`
 
 Signing certificate SHA-256, to verify the APK you install:
 `39:D5:33:D4:93:1A:0E:B4:34:4E:DE:B5:F9:08:82:B4:A0:9E:93:3F:E9:74:A3:60:D4:AC:AC:D8:FB:C5:09:86`
+
+### Linux (Debian / Ubuntu / Mint / Pop!_OS)
+- **Direct `.deb` download:** grab `bloatguard_1.1.0_amd64.deb` from **[GitHub Releases](https://github.com/revdfdev/bloatguard/releases/latest)** and install (pulls in `adb` automatically):
+  ```sh
+  sudo apt install ./bloatguard_1.1.0_amd64.deb
+  ```
+- **APT repository (GitHub Pages):**
+  ```sh
+  echo "deb [trusted=yes] https://revdfdev.github.io/bloatguard stable main" | sudo tee /etc/apt/sources.list.d/bloatguard.list
+  sudo apt update && sudo apt install bloatguard
+  ```
+  *(Currently unsigned until `APT_GPG_PRIVATE_KEY` is configured in Actions.)*
+- **Tarball:** `bloatguard-linux-x64.tar.gz` from GitHub Releases.
+- **Packaging templates:** `.desktop`, AppStream `.metainfo.xml`, Flatpak manifest (Flathub / GNOME Software / KDE Discover), and Pacstall pacscript live under [`packaging/`](packaging/).
 
 ## Screenshots
 <p>
