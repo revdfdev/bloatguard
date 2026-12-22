@@ -150,6 +150,16 @@ enum BackendState {
   adbDisconnected,
 }
 
+class AndroidUser {
+  const AndroidUser({
+    required this.id,
+    required this.name,
+  });
+
+  final int id;
+  final String name;
+}
+
 class DeviceInfo {
   const DeviceInfo({
     required this.manufacturer,

@@ -50,10 +50,34 @@ class BloatRepository {
     );
   }
 
+  Future<List<AndroidUser>> fetchAndroidUsers() async {
+    final res = await _provider.runShell('pm list users');
+    if (!res.isSuccess) {
+      throw DeviceException(
+        res.combinedOutput.isEmpty
+            ? 'Failed to list Android users.'
+            : res.combinedOutput,
+      );
+    }
+    final userRe = RegExp(r'UserInfo\{(\d+):([^:]*):[^}]*\}');
+    final users = <AndroidUser>[];
+    for (final line in res.stdout.split('\n')) {
+      final match = userRe.firstMatch(line);
+      if (match == null) continue;
+      final id = int.tryParse(match.group(1)!);
+      if (id == null) continue;
+      final rawName = match.group(2)!.trim();
+      users.add(AndroidUser(id: id, name: rawName.isEmpty ? 'User $id' : rawName));
+    }
+    return users;
+  }
+
   /// Queries all packages on the device and merges them with the catalog.
   Future<ScanResult> scanDevicePackages({
     bool includeUnlistedSystem = false,
+    int userId = 0,
   }) async {
+    _validateUserId(userId);
     final catalog = await loadCatalog();
     final failedQueries = <FailedQuery>[];
     var requiredCount = 4;
@@ -66,16 +90,16 @@ class BloatRepository {
       return res.packages;
     }
 
-    final enabledSet = await runRequired('pm list packages -e');
-    final disabledSet = await runRequired('pm list packages -d');
-    final userSet = await runRequired('pm list packages -3');
+    final enabledSet = await runRequired('pm list packages --user $userId -e');
+    final disabledSet = await runRequired('pm list packages --user $userId -d');
+    final userSet = await runRequired('pm list packages --user $userId -3');
     final allInstalledIncludingUninstalled =
-        await runRequired('pm list packages -u');
+        await runRequired('pm list packages --user $userId -u');
 
     var systemSet = const <String>{};
     if (includeUnlistedSystem) {
       requiredCount++;
-      systemSet = await runRequired('pm list packages -s');
+      systemSet = await runRequired('pm list packages --user $userId -s');
     }
 
     if (failedQueries.length == requiredCount) {
@@ -85,7 +109,6 @@ class BloatRepository {
         failedQueries: List.unmodifiable(failedQueries),
       );
     }
-
     final lastUsedMap = await _queryUsageTimestamps();
 
     final unlistedPkgs = <String>[
@@ -185,19 +208,21 @@ class BloatRepository {
 
   Future<ShellResult> performAction(
     DevicePackage pkg,
-    DebloatAction action,
-  ) async {
+    DebloatAction action, {
+    int userId = 0,
+  }) async {
+    _validateUserId(userId);
     if (!_safePackageRegex.hasMatch(pkg.packageName)) {
       throw DeviceException('Invalid package name: ${pkg.packageName}');
     }
     final name = pkg.packageName;
     final cmd = switch (action) {
-      DebloatAction.disable => 'pm disable-user --user 0 $name',
-      DebloatAction.uninstallUser0 => 'pm uninstall -k --user 0 $name',
-      DebloatAction.uninstallUserApp => 'pm uninstall $name',
+      DebloatAction.disable => 'pm disable-user --user $userId $name',
+      DebloatAction.uninstallUser0 => 'pm uninstall -k --user $userId $name',
+      DebloatAction.uninstallUserApp => 'pm uninstall --user $userId $name',
       DebloatAction.restore => pkg.status == PackageStatus.uninstalledSystem
-          ? 'cmd package install-existing $name && pm enable $name'
-          : 'pm enable $name',
+          ? 'cmd package install-existing --user $userId $name && pm enable --user $userId $name'
+          : 'pm enable --user $userId $name',
     };
     final result = await _provider.runShell(cmd);
     if (!result.isSuccess) {
@@ -213,16 +238,23 @@ class BloatRepository {
       DebloatAction.uninstallUserApp => PackageStatus.notInstalled,
       DebloatAction.restore => PackageStatus.enabled,
     };
-    await _verifyPackageStatus(name, expected);
+    await _verifyPackageStatus(name, expected, userId: userId);
     return result;
+  }
+
+  void _validateUserId(int userId) {
+    if (userId < 0) {
+      throw DeviceException('Invalid Android user id: $userId');
+    }
   }
 
   Future<void> _verifyPackageStatus(
     String packageName,
-    PackageStatus expected,
-  ) async {
+    PackageStatus expected, {
+    int userId = 0,
+  }) async {
     Future<bool> isInFlag(String flag) async {
-      final cmd = 'pm list packages $flag $packageName';
+      final cmd = 'pm list packages --user $userId $flag $packageName';
       final res = await _provider.runShell(cmd);
       if (!res.isSuccess) {
         final detail = res.combinedOutput.isEmpty
