@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../../data/models/bloat_entry.dart';
+import '../../../data/models/package_snapshot.dart';
 import '../../../data/repositories/bloat_repository.dart';
 import '../../../routes/app_routes.dart';
 import '../../../services/device_service.dart';
@@ -336,6 +337,38 @@ class HomeController extends GetxController {
         .toList(growable: false);
     if (targets.isEmpty) return;
     await _executeBatch(targets, overrideAction: overrideAction);
+  }
+
+  PackageSnapshot buildCurrentSnapshot() {
+    return PackageSnapshot.fromScan(
+      ScanResult(
+        packages: List.of(allPackages),
+        status: scanStatus.value,
+        failedQueries: List.of(failedQueries),
+      ),
+      userId: 0,
+      device: deviceInfo,
+    );
+  }
+
+  SnapshotDiff previewSnapshotDiff(PackageSnapshot snapshot) {
+    return diffSnapshot(
+      snapshot,
+      ScanResult(
+        packages: List.of(allPackages),
+        status: scanStatus.value,
+        failedQueries: List.of(failedQueries),
+      ),
+      currentUserId: 0,
+    );
+  }
+
+  Future<void> applySnapshotTargets(
+    List<DevicePackage> targets,
+    DebloatAction action,
+  ) async {
+    if (isReadOnly || targets.isEmpty) return;
+    await _executeBatch(targets, overrideAction: action);
   }
 
   Future<void> _executeBatch(

@@ -8,6 +8,7 @@ import '../controllers/home_controller.dart';
 import 'widgets/action_confirm_dialog.dart';
 import 'widgets/package_detail_sheet.dart';
 import 'widgets/package_tile.dart';
+import 'widgets/snapshot_sheet.dart';
 
 class HomeView extends GetView<HomeController> {
   const HomeView({super.key});
@@ -22,6 +23,11 @@ class HomeView extends GetView<HomeController> {
       appBar: AppBar(
         title: Text('app_title'.tr),
         actions: [
+          IconButton(
+            tooltip: 'Snapshots',
+            onPressed: () => showSnapshotSheet(context, controller: controller),
+            icon: const Icon(Icons.restore_page_outlined),
+          ),
           IconButton(
             tooltip: 'refresh'.tr,
             onPressed: () => controller.refreshAll(),
