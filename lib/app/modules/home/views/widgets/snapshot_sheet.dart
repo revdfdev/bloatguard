@@ -21,7 +21,9 @@ Future<void> showSnapshotSheet(
         20,
         0,
         20,
-        20 + MediaQuery.viewInsetsOf(ctx).bottom,
+        24 +
+            MediaQuery.viewPaddingOf(ctx).bottom +
+            MediaQuery.viewInsetsOf(ctx).bottom,
       ),
       child: _SnapshotSheetContent(controller: controller),
     ),

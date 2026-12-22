@@ -42,7 +42,21 @@ class HomeView extends GetView<HomeController> {
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(height: 12),
+                Text(
+                  'Scanning packages…',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ],
+            ),
+          );
         }
         if (controller.errorMessage.value != null && !controller.isConnected) {
           return _ConnectionPrompt(
@@ -117,6 +131,9 @@ class HomeView extends GetView<HomeController> {
                         final action = controller.actionForPackage(pkg);
                         final actionLabel = _actionLabel(action);
                         final actionIcon = _actionIcon(action);
+                        final isDestructive =
+                            action == DebloatAction.uninstallUser0 ||
+                            action == DebloatAction.uninstallUserApp;
                         return Obx(() {
                           final isSelected = controller.selectedPackages
                               .contains(pkg.packageName);
@@ -128,6 +145,7 @@ class HomeView extends GetView<HomeController> {
                             selected: isSelected,
                             isRecoverTab: isRecoverTab,
                             actionsDisabled: isReadOnly,
+                            isDestructiveAction: isDestructive,
                             actionTooltip: actionLabel,
                             actionIcon: actionIcon,
                             onTapDetails: () {
@@ -140,6 +158,7 @@ class HomeView extends GetView<HomeController> {
                                   iconBytes: iconBytes,
                                   isRecoverTab: isRecoverTab,
                                   actionsDisabled: isReadOnly,
+                                  isDestructiveAction: isDestructive,
                                   actionLabel: actionLabel,
                                   actionIcon: actionIcon,
                                   onAction: () => _confirmAndRun(
@@ -197,24 +216,27 @@ class HomeView extends GetView<HomeController> {
                   : SingleChildScrollView(
                       padding: const EdgeInsets.all(20),
                       child: Obx(
-                        () => PackageDetailContent(
-                          package: focused,
-                          iconBytes: controller.appIcons[focused.packageName],
-                          isRecoverTab: isRecoverTab,
-                          actionsDisabled: isReadOnly,
-                          actionLabel: _actionLabel(
-                            controller.actionForPackage(focused),
-                          ),
-                          actionIcon: _actionIcon(
-                            controller.actionForPackage(focused),
-                          ),
-                          onAction: () => _confirmAndRun(
-                            context,
-                            packages: [focused],
-                            onConfirm: () =>
-                                controller.runSingleAction(focused),
-                          ),
-                        ),
+                        () {
+                          final focusedAction =
+                              controller.actionForPackage(focused);
+                          return PackageDetailContent(
+                            package: focused,
+                            iconBytes: controller.appIcons[focused.packageName],
+                            isRecoverTab: isRecoverTab,
+                            actionsDisabled: isReadOnly,
+                            isDestructiveAction:
+                                focusedAction == DebloatAction.uninstallUser0 ||
+                                focusedAction == DebloatAction.uninstallUserApp,
+                            actionLabel: _actionLabel(focusedAction),
+                            actionIcon: _actionIcon(focusedAction),
+                            onAction: () => _confirmAndRun(
+                              context,
+                              packages: [focused],
+                              onConfirm: () =>
+                                  controller.runSingleAction(focused),
+                            ),
+                          );
+                        },
                       ),
                     ),
             ),
@@ -416,7 +438,9 @@ class _FilterBar extends StatelessWidget {
             final isAppsTab = controller.activeTab.value == 0;
             final safetyChips = <Widget>[
               FilterChip(
-                label: Text('all_flags'.tr),
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                label: Text('All (${controller.activeTabCount})'),
                 selected: current == null,
                 onSelected: (_) => controller.setSafetyFilter(null),
               ),
@@ -436,6 +460,8 @@ class _FilterBar extends StatelessWidget {
                     SafetyLevel.unsafe => 'safety_unsafe_short'.tr,
                   };
                   return FilterChip(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
                     label: Text('$shortLabel$countSuffix'),
                     selected: current == level,
                     onSelected: (_) => controller.setSafetyFilter(

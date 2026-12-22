@@ -15,6 +15,7 @@ class PackageDetailContent extends StatelessWidget {
     this.iconBytes,
     required this.isRecoverTab,
     this.actionsDisabled = false,
+    this.isDestructiveAction = false,
     required this.actionLabel,
     required this.actionIcon,
     required this.onAction,
@@ -24,6 +25,7 @@ class PackageDetailContent extends StatelessWidget {
   final Uint8List? iconBytes;
   final bool isRecoverTab;
   final bool actionsDisabled;
+  final bool isDestructiveAction;
   final String actionLabel;
   final IconData actionIcon;
   final VoidCallback onAction;
@@ -74,6 +76,20 @@ class PackageDetailContent extends StatelessWidget {
           runSpacing: 6,
           children: [
             SafetyBadge(safety: package.safety),
+            if (isRecoverTab)
+              Chip(
+                label: Text(
+                  package.status == PackageStatus.uninstalledSystem
+                      ? 'Uninstalled'
+                      : 'Disabled',
+                ),
+                visualDensity: VisualDensity.compact,
+              )
+            else if (package.isUserApp)
+              const Chip(
+                label: Text('User App'),
+                visualDensity: VisualDensity.compact,
+              ),
             Chip(
               label: Text(package.confidence.translationKey.tr),
               visualDensity: VisualDensity.compact,
@@ -170,6 +186,12 @@ class PackageDetailContent extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
+            style: isDestructiveAction && !isBlocked
+                ? FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.error,
+                    foregroundColor: theme.colorScheme.onError,
+                  )
+                : null,
             onPressed: isBlocked ? null : onAction,
             icon: Icon(actionIcon),
             label: Text(
@@ -190,6 +212,7 @@ void showPackageDetailSheet(
   Uint8List? iconBytes,
   required bool isRecoverTab,
   bool actionsDisabled = false,
+  bool isDestructiveAction = false,
   required String actionLabel,
   required IconData actionIcon,
   required VoidCallback onAction,
@@ -199,12 +222,18 @@ void showPackageDetailSheet(
     showDragHandle: true,
     isScrollControlled: true,
     builder: (ctx) => Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        0,
+        20,
+        24 + MediaQuery.viewPaddingOf(ctx).bottom,
+      ),
       child: PackageDetailContent(
         package: package,
         iconBytes: iconBytes,
         isRecoverTab: isRecoverTab,
         actionsDisabled: actionsDisabled,
+        isDestructiveAction: isDestructiveAction,
         actionLabel: actionLabel,
         actionIcon: actionIcon,
         onAction: () {

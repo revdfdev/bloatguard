@@ -104,6 +104,7 @@ class PackageTile extends StatelessWidget {
     required this.selected,
     required this.isRecoverTab,
     this.actionsDisabled = false,
+    this.isDestructiveAction = false,
     required this.actionTooltip,
     required this.actionIcon,
     required this.onTapDetails,
@@ -116,6 +117,7 @@ class PackageTile extends StatelessWidget {
   final bool selected;
   final bool isRecoverTab;
   final bool actionsDisabled;
+  final bool isDestructiveAction;
   final String actionTooltip;
   final IconData actionIcon;
   final VoidCallback onTapDetails;
@@ -175,11 +177,23 @@ class PackageTile extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         SafetyBadge(safety: package.safety, compact: true),
+                        if (isRecoverTab)
+                          _MetaPill(
+                            label: package.status ==
+                                    PackageStatus.uninstalledSystem
+                                ? 'Uninstalled'
+                                : 'Disabled',
+                          )
+                        else if (package.isUserApp)
+                          const _MetaPill(label: 'User'),
                         if (package.alternative != null)
-                          Icon(
-                            Icons.swap_horiz_rounded,
-                            size: 15,
-                            color: theme.colorScheme.primary,
+                          Tooltip(
+                            message: 'Alternative: ${package.alternative}',
+                            child: Icon(
+                              Icons.swap_horiz_rounded,
+                              size: 15,
+                              color: theme.colorScheme.primary,
+                            ),
                           ),
                       ],
                     ),
@@ -189,11 +203,43 @@ class PackageTile extends StatelessWidget {
               const SizedBox(width: 4),
               IconButton.filledTonal(
                 tooltip: actionTooltip,
+                style: isDestructiveAction && !isBlocked
+                    ? IconButton.styleFrom(
+                        backgroundColor:
+                            theme.colorScheme.error.withValues(alpha: 0.16),
+                        foregroundColor: theme.colorScheme.error,
+                      )
+                    : null,
                 onPressed: isBlocked ? null : onAction,
                 icon: Icon(actionIcon, size: 19),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MetaPill extends StatelessWidget {
+  const _MetaPill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w500,
         ),
       ),
     );
