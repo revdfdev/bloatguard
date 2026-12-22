@@ -131,28 +131,32 @@ class HomeController extends GetxController {
     await refreshAll();
   }
 
-  int get recommendedCount => allPackages
-      .where(
-        (p) =>
-            p.status == PackageStatus.enabled &&
-            p.safety == SafetyLevel.recommended,
-      )
+  Iterable<DevicePackage> get _activeTabPackages {
+    final tab = activeTab.value;
+    final source = sourceFilter.value;
+    return allPackages.where((p) {
+      if (tab == 0) {
+        if (p.status != PackageStatus.enabled) return false;
+        if (source == AppSourceFilter.system && p.isUserApp) return false;
+        if (source == AppSourceFilter.user && !p.isUserApp) return false;
+        return true;
+      }
+      return p.status == PackageStatus.disabled ||
+          p.status == PackageStatus.uninstalledSystem;
+    });
+  }
+
+  int get activeTabCount => _activeTabPackages.length;
+
+  int get recommendedCount => _activeTabPackages
+      .where((p) => p.safety == SafetyLevel.recommended)
       .length;
 
-  int get safeCount => allPackages
-      .where(
-        (p) =>
-            p.status == PackageStatus.enabled && p.safety == SafetyLevel.safe,
-      )
-      .length;
+  int get safeCount =>
+      _activeTabPackages.where((p) => p.safety == SafetyLevel.safe).length;
 
-  int get cautionCount => allPackages
-      .where(
-        (p) =>
-            p.status == PackageStatus.enabled &&
-            p.safety == SafetyLevel.caution,
-      )
-      .length;
+  int get cautionCount =>
+      _activeTabPackages.where((p) => p.safety == SafetyLevel.caution).length;
 
   int get recoverableCount => allPackages
       .where(
