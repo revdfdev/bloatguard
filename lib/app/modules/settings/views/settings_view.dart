@@ -93,8 +93,8 @@ class SettingsView extends GetView<SettingsController> {
               title: const Text('Uninstall system bloat for user 0'),
               subtitle: Text(
                 controller.useUninstallForSystem
-                    ? 'Uses pm uninstall -k --user 0'
-                    : 'Uses pm disable-user --user 0',
+                    ? 'On: Uninstall for user 0 (data kept)'
+                    : 'Off: Disable and keep data (safer)',
               ),
               value: controller.useUninstallForSystem,
               onChanged: controller.toggleUninstallMode,
