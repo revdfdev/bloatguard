@@ -52,28 +52,28 @@ class FakeDeviceProvider implements DeviceProvider {
         stderr: '',
       );
     }
-    if (command == 'pm list packages -e') {
+    if (command == 'pm list packages --user 0 -e') {
       return const ShellResult(
         exitCode: 0,
         stdout: 'package:com.facebook.appmanager\npackage:com.custom.forgotten\n',
         stderr: '',
       );
     }
-    if (command == 'pm list packages -d') {
+    if (command == 'pm list packages --user 0 -d') {
       return const ShellResult(
         exitCode: 0,
         stdout: 'package:com.google.android.youtube\n',
         stderr: '',
       );
     }
-    if (command == 'pm list packages -3') {
+    if (command == 'pm list packages --user 0 -3') {
       return const ShellResult(
         exitCode: 0,
         stdout: 'package:com.custom.forgotten\n',
         stderr: '',
       );
     }
-    if (command == 'pm list packages -u') {
+    if (command == 'pm list packages --user 0 -u') {
       return const ShellResult(
         exitCode: 0,
         stdout:
@@ -134,13 +134,13 @@ void main() {
     );
 
     await repo.performAction(disabledPkg, DebloatAction.restore);
-    expect(provider.commands.last, 'pm enable com.google.android.youtube');
+    expect(provider.commands.last, 'pm enable --user 0 com.google.android.youtube');
 
     final uninstalledSys = disabledPkg.copyWith(status: PackageStatus.uninstalledSystem);
     await repo.performAction(uninstalledSys, DebloatAction.restore);
     expect(
       provider.commands.last,
-      'cmd package install-existing com.google.android.youtube && pm enable com.google.android.youtube',
+      'cmd package install-existing --user 0 com.google.android.youtube && pm enable --user 0 com.google.android.youtube',
     );
   });
 
