@@ -1,8 +1,10 @@
 # BloatGuard
 
-**Take back your Android. Safely strip out Google, OEM, and forgotten app bloat — without root, without guesswork, and with built-in FOSS alternatives.**
+**Debloat once. Survive every OTA update. Roll back anything — on your phone or your laptop.**
 
-One clean app for **Android (Shizuku)** and **Desktop (Linux, Windows, macOS via ADB)**.
+BloatGuard is the open-source, no-root Android debloater built for people who want **verified safety**, **reversible changes**, and **one consistent workflow** across **Android (Shizuku)** and **Desktop (Linux, Windows, macOS via ADB)**.
+
+---
 
 ## Install
 - **[GitHub Releases](https://github.com/revdfdev/bloatguard/releases/latest)**: signed Android APK and desktop builds
@@ -14,25 +16,37 @@ Signing certificate SHA-256, to verify the APK you install:
 
 ## Screenshots
 <p>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1-apps.png" width="180" alt="Apps list" />
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2-details.png" width="180" alt="Package details and FOSS alternative" />
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3-recover.png" width="180" alt="Recover disabled apps" />
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4-settings.png" width="180" alt="Settings" />
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5-themes.png" width="180" alt="Theme Studio" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1-apps.png" width="160" alt="Apps tab with User badges and tinted Uninstall actions" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2-details.png" width="160" alt="Package details and FOSS alternative" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6-snapshots.png" width="160" alt="Snapshots export and diff sheet over Recover tab" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3-recover.png" width="160" alt="Recover disabled and uninstalled apps" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4-settings.png" width="160" alt="Settings with UAD-ng sync and Shizuku status" />
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5-themes.png" width="160" alt="Theme Studio" />
 </p>
 
-## Changelog
-See [CHANGELOG.md](CHANGELOG.md).
+## Why people switch to BloatGuard
 
----
+| Feature | BloatGuard | Canta | UAD-ng (CLI/GUI) |
+| --- | :---: | :---: | :---: |
+| Android on-device (Shizuku) | Yes | Yes | No |
+| Desktop (Linux / Windows / macOS ADB) | Yes | No | Yes |
+| Snapshot JSON export, diff & re-apply after OTA | Yes | No | Partial |
+| Post-action state verification | Yes | No | No |
+| Scan completeness guard (read-only on partial scan) | Yes | No | No |
+| Disable-first default + bulk uninstall checkbox gate | Yes | No | Optional |
+| Live upstream UAD-ng sync | Yes | Yes | Built-in |
+| Curated FOSS replacement suggestions | Yes | No | No |
 
-## Why BloatGuard?
-- **5,400+ Package Database:** Powered by Universal Android Debloater (UAD-ng) and enriched with curated **FOSS / F-Droid / ShizuStore** replacement recommendations (Fossify, HeliBoard, Organic Maps, Aves Libre, Grayjay, BHIM, and more).
-- **Clear Safety Flags:** Know what you are touching before you tap — every package is flagged `Recommended`, `Safe to Remove`, `Caution`, or `Not Safe to Remove` (protected).
-- **Reversible by Default:** Disables system bloat (`pm disable-user --user 0`) instead of permanently breaking things, with optional `pm uninstall -k --user 0` and a dedicated **Recover** tab.
-- **Full Visibility:** Inspect cataloged bloat, forgotten user-installed apps (with last-used info), and optionally unlisted system packages.
-- **Shizuku & Shizuku-Next Ready:** Runs directly on-device via `Shizuku.bindUserService` with support for custom-named Shizuku forks.
-- **Theme Studio:** 26 curated themes plus a 5-colour custom theme editor, stored locally with `flutter_secure_storage` (Android Keystore).
+### Built for safety you can verify
+- **Survives OTA updates:** Save a deterministic JSON snapshot of your disabled and removed package states. When an update re-enables bloat, paste your snapshot, inspect the exact diff (`Disable`, `Uninstall`, `Restore`, missing on build), and re-apply only what changed.
+- **Verified actions, not blind hope:** After every `pm` / `cmd package` command exits 0, BloatGuard re-queries the exact package state on your device and flags any silent OEM failure.
+- **Honest scan status:** If any required `pm list packages` query fails, BloatGuard marks the scan **Partial** or **Failed**, names the failing query, and locks the UI into read-only mode instead of guessing package state.
+- **No blind bulk wipes:** Reviewing a batch shows the full scrollable package list, system vs user counts, safety breakdown, and requires an explicit acknowledgment checkbox before bulk uninstall.
+- **Protected system packages stay protected:** `Unsafe` packages are blocked across single actions, bulk selection, and imported snapshot apply.
+- **Clear visual distinction:** Disable (pause, keeps data) uses calm cyan controls; Uninstall (trash) uses red tinting and labels `User` apps clearly. The **Recover** tab shows tab-accurate counts and distinguishes `Disabled` vs `Uninstalled` packages.
+- **Fresh upstream data + offline fallback:** Pull the latest **UAD-ng** `uad_lists.json` directly from Settings (while keeping bundled names, FOSS alternatives, and `assets/bloat_catalog.json` as an offline fallback). Confidence badges (`Verified`, `Conditional`, `Unverified`) keep uncertain descriptions honest.
+- **Explicit multi-user foundation:** Package commands support explicit `--user <id>` and `pm list users` discovery for work profiles and secondary users. *(UI profile switcher coming in a future update.)*
+- **Polished, customizable UI:** New minimal adaptive shield launcher icon (with `<monochrome>` layer for Android 13+ themed icons), 26 curated themes, and a 5-colour custom theme editor.
 
 ---
 
@@ -40,22 +54,27 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ### On Android (No Root Required)
 1. Install and start **Shizuku** (or a compatible fork such as Shizuku-Next) via Wireless Debugging or root.
-2. Open **BloatGuard** and grant Shizuku permission when prompted (or from **Settings -> Shizuku**).
+2. Open **BloatGuard** and grant Shizuku permission when prompted (or from **Settings → Shizuku**).
+3. *(Optional)* Open **Settings → Catalog → Sync UAD-ng package list** to pull the latest upstream definitions.
 
 ### On Desktop (Linux / Windows / macOS)
-1. Enable **USB Debugging** on your phone and connect via USB.
+1. Enable **USB Debugging** on your phone and connect via USB (or wireless ADB).
 2. Make sure `adb` (Android Platform Tools) is in your `PATH`.
 3. Launch **BloatGuard**. *(Installing the BloatGuard APK on your phone also lets Desktop ADB stream real app icons.)*
 
 ---
 
+## Changelog
+See [CHANGELOG.md](CHANGELOG.md).
+
 ## Permissions (Android)
 - `moe.shizuku.manager.permission.API_V23`: Runs `pm` and `dumpsys` commands through Shizuku without root.
 - `android.permission.QUERY_ALL_PACKAGES`: Lists installed/disabled apps and loads app names and icons.
+- `android.permission.INTERNET`: Used **only** when you manually tap **Sync UAD-ng package list** in Settings.
 - `android.permission.DUMP` (provider-level): Restricts `IconProvider` (`io.github.revdfdev.bloatguard.icons`) to ADB shell (`uid 2000`) and system.
 
 ## Privacy & Trackers
-Zero network requests. Zero analytics. Zero ads or crash-reporting SDKs. All preferences stay encrypted on-device.
+Zero analytics. Zero ads. Zero crash-reporting SDKs. Zero background network calls. Network access occurs only when you manually tap **Sync UAD-ng package list** (HTTPS fetch of `uad_lists.json` from GitHub). All preferences stay encrypted on-device via `flutter_secure_storage`.
 
 ## Building from Source
 - Flutter `3.50.1` (stable) + Android SDK
