@@ -1,23 +1,23 @@
 Architectures: amd64
 Codename: stable
 Components: main
-Date: Tue, 22 Dec 2026 14:24:31 +0000
+Date: Tue, 22 Dec 2026 14:32:35 +0000
 Label: BloatGuard
 Origin: BloatGuard
 Suite: stable
 MD5Sum:
- 745d09d81b3c4bd6e0d0b916cbe46b1c              144 Release
- 3ff484789adc07fc90ef1451299e3f50              789 main/binary-amd64/Packages
- 36e7443046a11ee23ce5fde6d6ef75dd              553 main/binary-amd64/Packages.gz
+ 3bfc62c788057e5322b35f132d749564              144 Release
+ 8317ac39a48ef51949472d77dae4d43a              789 main/binary-amd64/Packages
+ fab318bdb4d5a51a7dfb65fa6c75afff              557 main/binary-amd64/Packages.gz
 SHA1:
- 6c8abc4e94f771cb89addbc80696e0e2f884e848              144 Release
- 54a2c7247d0dc23143af498e1cf5cf855a0708a8              789 main/binary-amd64/Packages
- 40cc8099722a1e75e7ae18ea206f7b1102d43657              553 main/binary-amd64/Packages.gz
+ 07e3e09488f77aa34d06845e493e1149d2f897ab              144 Release
+ d084e70918fa1aee609a199f2bbc5d4117d9f189              789 main/binary-amd64/Packages
+ bae6632fd619d00be9fd3adeee8273971cfb96a6              557 main/binary-amd64/Packages.gz
 SHA256:
- d2634562f0fe1d64c6bd64015ca1817be0a37a717dc0e7b1760208bace9eb55c              144 Release
- fd61495c8c87b8365b37d05e55bcbc8a27d195fba714efa7c91de77d80b98e53              789 main/binary-amd64/Packages
- d30cfd9412d3d8eae8292fe8675ed13dd0a25f61ff2bc92ac15e6117d5091df4              553 main/binary-amd64/Packages.gz
+ 62e56608e808c2d1f5bcabd858b47440bd133ac17a6d55702d56569b84e8e18e              144 Release
+ b601fcc7b9511c1adfbac0b7df413b7c262e55307ad2245264a01340fe1520ac              789 main/binary-amd64/Packages
+ 1e2ad40167b854b5ab1cc84e28435688e5ebef42126f32203b20cb73bd4fe22a              557 main/binary-amd64/Packages.gz
 SHA512:
- 38a9da8ef9e25cf1ecc3f6edada0812a95b2f09f60e25aa9fff8bc68e1d5020f03348abfece6fa608a043a057041fb1a5078ff6f74e0d35fb467bb472fb8f91e              144 Release
- 69757c4bf40aa51ff00cb1c704d4a60dc92d6f9b70b78df8bb9a81c4106ea34f945d2f85263df9fcff026ded608b09b898494f2473fafb8539dc5f7b798210dc              789 main/binary-amd64/Packages
- a0b4660a3df87bc318bc3730e6441dddf22e0703b92959d01177ec96869eec29afc50645bdc9aa561d23054a3848cf52b2ca8ba33367111c8696b27dc2919aa1              553 main/binary-amd64/Packages.gz
+ 07cd670b2334e193f866d9ae19c8ea14120357b475b9e319b332fc33b6117256ad8e6a0444446af280100227d9be4ccb4d5452d99291e078a95d9a9164fddd26              144 Release
+ 49dc12e554b1014ff88adeba759c62c416ddff05c13311cc513119ae7650d94aa080e7845c8a95ebec03afa70a58150576f8526fca45ca43901f0c933f137c15              789 main/binary-amd64/Packages
+ 537ab2508c287cf27c10ce64f568c6ae7e4cc1e3010ef368cbe4f102373f1133c3c89f1406fff038252f4e89570a62e711f07aba686186fcd7021fb5f9266842              557 main/binary-amd64/Packages.gz
