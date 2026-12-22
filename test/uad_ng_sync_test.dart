@@ -6,19 +6,22 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _StubUadNgProvider extends UadNgProvider {
-  _StubUadNgProvider({this.rawJson, this.error});
+  _StubUadNgProvider({this.rawJson, this.error, this.responses});
 
   final String? rawJson;
   final Object? error;
+  final List<String>? responses;
+  int _index = 0;
 
   @override
   Future<UadNgSyncResult> fetchCatalog({
     Map<String, BloatCatalogEntry> bundledByPkg = const {},
   }) async {
     if (error != null) throw error!;
+    final body = responses != null ? responses![_index++] : rawJson!;
     return UadNgSyncResult(
       entries: parseUadNgJson(
-        rawJson!,
+        body,
         sourceVersion: '2026-12-22',
         bundledByPkg: bundledByPkg,
       ),
@@ -181,5 +184,41 @@ void main() {
       throwsA(isA<FormatException>()),
     );
     expect(await failingRepo.loadCatalog(), hasLength(before.length));
+  });
+
+  test('repeated syncUadNgCatalog calls preserve original bundled names and alternatives', () async {
+    const withoutFb = '''
+{
+  "com.example.other": {
+    "list": "Oem",
+    "description": "Other package.",
+    "dependencies": [],
+    "neededBy": [],
+    "removal": "Recommended"
+  }
+}
+''';
+    final repo = BloatRepository(
+      _NoopDeviceProvider(),
+      uadNgProvider: _StubUadNgProvider(
+        responses: [withoutFb, _sampleUadJson],
+      ),
+    );
+
+    final bundledFb = (await repo.loadCatalog()).firstWhere(
+      (e) => e.packageName == 'com.facebook.appmanager',
+    );
+    final first = await repo.syncUadNgCatalog();
+    expect(
+      first.entries.any((e) => e.packageName == 'com.facebook.appmanager'),
+      isFalse,
+    );
+
+    final second = await repo.syncUadNgCatalog();
+    final fb = second.entries.firstWhere(
+      (e) => e.packageName == 'com.facebook.appmanager',
+    );
+    expect(fb.name, bundledFb.name);
+    expect(fb.alternative, bundledFb.alternative);
   });
 }

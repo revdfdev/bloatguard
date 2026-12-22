@@ -14,33 +14,41 @@ class BloatRepository {
 
   final DeviceProvider _provider;
   final UadNgProvider _uadNgProvider;
-  List<BloatCatalogEntry>? _cachedCatalog;
+  List<BloatCatalogEntry>? _bundledCatalog;
+  List<BloatCatalogEntry>? _activeCatalog;
 
   final RxString catalogSourceLabel = 'Bundled catalog'.obs;
   final RxInt catalogVersion = 0.obs;
 
   static final RegExp _safePackageRegex = RegExp(r'^[a-zA-Z0-9._-]+$');
 
-  Future<List<BloatCatalogEntry>> loadCatalog() async {
-    if (_cachedCatalog != null) return _cachedCatalog!;
+  Future<List<BloatCatalogEntry>> _loadBundledCatalog() async {
+    if (_bundledCatalog != null) return _bundledCatalog!;
     final raw = await rootBundle.loadString('assets/bloat_catalog.json');
     final decoded = jsonDecode(raw) as List<dynamic>;
-    _cachedCatalog = decoded
+    _bundledCatalog = decoded
         .map((e) => BloatCatalogEntry.fromJson(e as Map<String, dynamic>))
         .toList(growable: false);
-    catalogSourceLabel.value = 'Bundled (${_cachedCatalog!.length} entries)';
-    return _cachedCatalog!;
+    return _bundledCatalog!;
+  }
+
+  Future<List<BloatCatalogEntry>> loadCatalog() async {
+    if (_activeCatalog != null) return _activeCatalog!;
+    final bundled = await _loadBundledCatalog();
+    _activeCatalog = bundled;
+    catalogSourceLabel.value = 'Bundled (${bundled.length} entries)';
+    return _activeCatalog!;
   }
 
   Future<UadNgSyncResult> syncUadNgCatalog() async {
-    final bundled = _cachedCatalog ?? await loadCatalog();
+    final bundled = await _loadBundledCatalog();
     final bundledByPkg = {
       for (final entry in bundled) entry.packageName: entry,
     };
     final result = await _uadNgProvider.fetchCatalog(
       bundledByPkg: bundledByPkg,
     );
-    _cachedCatalog = result.entries;
+    _activeCatalog = result.entries;
     catalogSourceLabel.value =
         'UAD-ng (${result.sourceVersion}, ${result.entries.length} entries)';
     catalogVersion.value++;
