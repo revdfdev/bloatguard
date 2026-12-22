@@ -31,6 +31,25 @@ enum DebloatAction {
   restore,
 }
 
+enum ConfidenceLevel {
+  verified('verified', 'confidence_verified'),
+  conditional('conditional', 'confidence_conditional'),
+  unverified('unverified', 'confidence_unverified');
+
+  const ConfidenceLevel(this.jsonValue, this.translationKey);
+
+  final String jsonValue;
+  final String translationKey;
+
+  static ConfidenceLevel fromJson(String? value) {
+    if (value == null) return ConfidenceLevel.unverified;
+    return ConfidenceLevel.values.firstWhere(
+      (level) => level.jsonValue == value,
+      orElse: () => ConfidenceLevel.unverified,
+    );
+  }
+}
+
 class BloatCatalogEntry {
   const BloatCatalogEntry({
     required this.packageName,
@@ -40,6 +59,12 @@ class BloatCatalogEntry {
     required this.safety,
     required this.description,
     this.alternative,
+    this.source,
+    this.sourceVersion,
+    this.confidence = ConfidenceLevel.unverified,
+    this.androidVersions = const [],
+    this.testedDevices = const [],
+    this.dependencies = const [],
   });
 
   final String packageName;
@@ -49,6 +74,17 @@ class BloatCatalogEntry {
   final SafetyLevel safety;
   final String description;
   final String? alternative;
+  final String? source;
+  final String? sourceVersion;
+  final ConfidenceLevel confidence;
+  final List<String> androidVersions;
+  final List<String> testedDevices;
+  final List<String> dependencies;
+
+  static List<String> _stringList(dynamic value) {
+    if (value is! List) return const [];
+    return value.whereType<String>().toList(growable: false);
+  }
 
   factory BloatCatalogEntry.fromJson(Map<String, dynamic> json) {
     return BloatCatalogEntry(
@@ -59,6 +95,12 @@ class BloatCatalogEntry {
       safety: SafetyLevel.fromJson(json['safety'] as String),
       description: json['description'] as String,
       alternative: json['alternative'] as String?,
+      source: json['source'] as String?,
+      sourceVersion: json['sourceVersion'] as String?,
+      confidence: ConfidenceLevel.fromJson(json['confidence'] as String?),
+      androidVersions: _stringList(json['androidVersions']),
+      testedDevices: _stringList(json['testedDevices']),
+      dependencies: _stringList(json['dependencies']),
     );
   }
 }
@@ -75,6 +117,12 @@ class DevicePackage {
     required this.isUserApp,
     this.alternative,
     this.lastUsedLabel,
+    this.source,
+    this.sourceVersion,
+    this.confidence = ConfidenceLevel.unverified,
+    this.androidVersions = const [],
+    this.testedDevices = const [],
+    this.dependencies = const [],
   });
 
   final String packageName;
@@ -87,6 +135,12 @@ class DevicePackage {
   final bool isUserApp;
   final String? alternative;
   final String? lastUsedLabel;
+  final String? source;
+  final String? sourceVersion;
+  final ConfidenceLevel confidence;
+  final List<String> androidVersions;
+  final List<String> testedDevices;
+  final List<String> dependencies;
 
   DevicePackage copyWith({
     PackageStatus? status,
@@ -102,6 +156,12 @@ class DevicePackage {
       isUserApp: isUserApp,
       alternative: alternative,
       lastUsedLabel: lastUsedLabel,
+      source: source,
+      sourceVersion: sourceVersion,
+      confidence: confidence,
+      androidVersions: androidVersions,
+      testedDevices: testedDevices,
+      dependencies: dependencies,
     );
   }
 }

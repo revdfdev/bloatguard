@@ -72,6 +72,19 @@ class PackageDetailContent extends StatelessWidget {
           children: [
             SafetyBadge(safety: package.safety),
             Chip(
+              label: Text(package.confidence.translationKey.tr),
+              visualDensity: VisualDensity.compact,
+            ),
+            if (package.source != null)
+              Chip(
+                label: Text(
+                  package.sourceVersion != null
+                      ? '${package.source} (${package.sourceVersion})'
+                      : package.source!,
+                ),
+                visualDensity: VisualDensity.compact,
+              ),
+            Chip(
               label: Text(package.vendor),
               visualDensity: VisualDensity.compact,
             ),
@@ -87,6 +100,33 @@ class PackageDetailContent extends StatelessWidget {
           package.description,
           style: theme.textTheme.bodyMedium,
         ),
+        if (package.dependencies.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text(
+            'Dependencies: ${package.dependencies.join(', ')}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+        if (package.androidVersions.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            'Android versions: ${package.androidVersions.join(', ')}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+        if (package.testedDevices.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            'Tested devices: ${package.testedDevices.join(', ')}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
         if (package.alternative != null) ...[
           const SizedBox(height: 12),
           Card(
