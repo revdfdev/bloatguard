@@ -21,12 +21,12 @@ Signing certificate SHA-256, to verify the APK you install:
   ```sh
   sudo apt install ./bloatguard_1.1.0_amd64.deb
   ```
-- **APT repository (GitHub Pages):**
+- **APT repository (signed, GitHub Pages):**
   ```sh
-  echo "deb [trusted=yes] https://revdfdev.github.io/bloatguard stable main" | sudo tee /etc/apt/sources.list.d/bloatguard.list
+  curl -fsSL https://revdfdev.github.io/bloatguard/bloatguard-archive.gpg | sudo tee /etc/apt/keyrings/bloatguard.asc > /dev/null
+  echo "deb [signed-by=/etc/apt/keyrings/bloatguard.asc] https://revdfdev.github.io/bloatguard stable main" | sudo tee /etc/apt/sources.list.d/bloatguard.list
   sudo apt update && sudo apt install bloatguard
   ```
-  *(Currently unsigned until `APT_GPG_PRIVATE_KEY` is configured in Actions.)*
 - **Tarball:** `bloatguard-linux-x64.tar.gz` from GitHub Releases.
 - **Packaging templates:** `.desktop`, AppStream `.metainfo.xml`, Flatpak manifest (Flathub / GNOME Software / KDE Discover), and Pacstall pacscript live under [`packaging/`](packaging/).
 
