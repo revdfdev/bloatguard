@@ -110,6 +110,25 @@ class SettingsView extends GetView<SettingsController> {
             ),
           ),
           const Divider(),
+          _SectionHeader(title: 'Catalog', theme: theme),
+          if (controller.canSyncCatalog)
+            Obx(
+              () => ListTile(
+                leading: controller.isSyncingCatalog.value
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.sync_outlined),
+                title: const Text('Sync UAD-ng package list'),
+                subtitle: Text(controller.catalogSourceLabel),
+                onTap: controller.isSyncingCatalog.value
+                    ? null
+                    : controller.syncCatalog,
+              ),
+            ),
+          const Divider(),
           _SectionHeader(title: 'Help', theme: theme),
           ListTile(
             leading: const Icon(Icons.help_outline),

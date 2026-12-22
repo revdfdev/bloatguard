@@ -48,11 +48,15 @@ class HomeController extends GetxController {
   String? get selectedSerial => _deviceService.selectedSerial.value;
 
   Worker? _unlistedWorker;
+  Worker? _catalogWorker;
 
   @override
   void onInit() {
     super.onInit();
     _unlistedWorker = ever<bool>(_deviceService.showUnlistedSystem, (_) {
+      refreshAll();
+    });
+    _catalogWorker = ever<int>(_repository.catalogVersion, (_) {
       refreshAll();
     });
     refreshAll();
@@ -61,6 +65,7 @@ class HomeController extends GetxController {
   @override
   void onClose() {
     _unlistedWorker?.dispose();
+    _catalogWorker?.dispose();
     searchController.dispose();
     super.onClose();
   }

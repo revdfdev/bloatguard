@@ -2,13 +2,47 @@ import 'package:get/get.dart';
 
 import '../../../core/theme/theme_service.dart';
 import '../../../data/models/bloat_entry.dart';
+import '../../../data/repositories/bloat_repository.dart';
 import '../../../routes/app_routes.dart';
 import '../../../services/device_service.dart';
 
 class SettingsController extends GetxController {
-  SettingsController(this._deviceService);
+  SettingsController(this._deviceService, {this.repository});
 
   final DeviceService _deviceService;
+  final BloatRepository? repository;
+
+  final RxBool isSyncingCatalog = false.obs;
+
+  String get catalogSourceLabel =>
+      repository?.catalogSourceLabel.value ?? 'Bundled catalog';
+  bool get canSyncCatalog => repository != null;
+
+  Future<void> syncCatalog() async {
+    final repo = repository;
+    if (repo == null || isSyncingCatalog.value) return;
+    isSyncingCatalog.value = true;
+    try {
+      final result = await repo.syncUadNgCatalog();
+      if (Get.overlayContext != null) {
+        Get.snackbar(
+          'UAD-ng synced',
+          'Loaded ${result.entries.length} entries (${result.sourceVersion}).',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
+    } catch (e) {
+      if (Get.overlayContext != null) {
+        Get.snackbar(
+          'UAD-ng sync failed',
+          '$e',
+          snackPosition: SnackPosition.BOTTOM,
+        );
+      }
+    } finally {
+      isSyncingCatalog.value = false;
+    }
+  }
 
   bool get isDesktop => _deviceService.isDesktop;
   BackendState get backendState => _deviceService.backendState.value;
