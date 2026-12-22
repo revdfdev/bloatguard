@@ -99,8 +99,8 @@ void main() {
     expect(find.textContaining('12 package(s)'), findsOneWidget);
     expect(find.text('System: 9'), findsOneWidget);
     expect(find.text('User: 3'), findsOneWidget);
-    expect(find.text('Recommended: 6'), findsOneWidget);
-    expect(find.text('Safe to Remove: 4'), findsOneWidget);
+    expect(find.text('Low Risk (UAD): 6'), findsOneWidget);
+    expect(find.text('Optional: 4'), findsOneWidget);
     expect(find.text('Caution: 2'), findsOneWidget);
     expect(find.textContaining('...and'), findsNothing);
 
