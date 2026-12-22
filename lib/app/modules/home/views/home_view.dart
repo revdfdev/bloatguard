@@ -391,10 +391,11 @@ class _FilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final useWrap = controller.isDesktop ||
         MediaQuery.sizeOf(context).width >= HomeView._wideBreakpoint;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -413,27 +414,7 @@ class _FilterBar extends StatelessWidget {
             final current = controller.safetyFilter.value;
             final source = controller.sourceFilter.value;
             final isAppsTab = controller.activeTab.value == 0;
-            final chips = <Widget>[
-              if (isAppsTab) ...[
-                ChoiceChip(
-                  label: const Text('All Apps'),
-                  selected: source == AppSourceFilter.all,
-                  onSelected: (_) =>
-                      controller.setSourceFilter(AppSourceFilter.all),
-                ),
-                ChoiceChip(
-                  label: const Text('System & OEM'),
-                  selected: source == AppSourceFilter.system,
-                  onSelected: (_) =>
-                      controller.setSourceFilter(AppSourceFilter.system),
-                ),
-                ChoiceChip(
-                  label: const Text('User'),
-                  selected: source == AppSourceFilter.user,
-                  onSelected: (_) =>
-                      controller.setSourceFilter(AppSourceFilter.user),
-                ),
-              ],
+            final safetyChips = <Widget>[
               FilterChip(
                 label: Text('all_flags'.tr),
                 selected: current == null,
@@ -442,13 +423,20 @@ class _FilterBar extends StatelessWidget {
               ...SafetyLevel.values.map(
                 (level) {
                   final countSuffix = switch (level) {
-                    SafetyLevel.recommended => ' (${controller.recommendedCount})',
+                    SafetyLevel.recommended =>
+                      ' (${controller.recommendedCount})',
                     SafetyLevel.safe => ' (${controller.safeCount})',
                     SafetyLevel.caution => ' (${controller.cautionCount})',
                     SafetyLevel.unsafe => '',
                   };
+                  final shortLabel = switch (level) {
+                    SafetyLevel.recommended => 'safety_recommended_short'.tr,
+                    SafetyLevel.safe => 'safety_safe_short'.tr,
+                    SafetyLevel.caution => 'safety_caution_short'.tr,
+                    SafetyLevel.unsafe => 'safety_unsafe_short'.tr,
+                  };
                   return FilterChip(
-                    label: Text('${level.translationKey.tr}$countSuffix'),
+                    label: Text('$shortLabel$countSuffix'),
                     selected: current == level,
                     onSelected: (_) => controller.setSafetyFilter(
                       current == level ? null : level,
@@ -456,46 +444,98 @@ class _FilterBar extends StatelessWidget {
                   );
                 },
               ),
-              if (isAppsTab)
-                ActionChip(
-                  avatar: const Icon(Icons.done_all, size: 16),
-                  label: const Text('Select Recommended'),
-                  onPressed: controller.isReadOnly
-                      ? null
-                      : controller.selectRecommended,
-                ),
-              ActionChip(
-                avatar: const Icon(Icons.select_all, size: 16),
-                label: const Text('Select Visible'),
-                onPressed: controller.isReadOnly
-                    ? null
-                    : controller.selectAllVisible,
-              ),
-              if (controller.selectedPackages.isNotEmpty)
-                ActionChip(
-                  label: Text('clear_selection'.tr),
-                  onPressed: controller.clearSelection,
-                ),
             ];
 
-            if (useWrap) {
-              return Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: chips,
-              );
-            }
-
-            return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (var i = 0; i < chips.length; i++) ...[
-                    chips[i],
-                    if (i < chips.length - 1) const SizedBox(width: 6),
-                  ],
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (isAppsTab) ...[
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<AppSourceFilter>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(
+                          value: AppSourceFilter.all,
+                          label: Text('All'),
+                        ),
+                        ButtonSegment(
+                          value: AppSourceFilter.system,
+                          label: Text('System'),
+                        ),
+                        ButtonSegment(
+                          value: AppSourceFilter.user,
+                          label: Text('User'),
+                        ),
+                      ],
+                      selected: {source},
+                      onSelectionChanged: (sel) {
+                        if (sel.isNotEmpty) {
+                          controller.setSourceFilter(sel.first);
+                        }
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                 ],
-              ),
+                if (useWrap)
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: safetyChips,
+                  )
+                else
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < safetyChips.length; i++) ...[
+                          safetyChips[i],
+                          if (i < safetyChips.length - 1)
+                            const SizedBox(width: 6),
+                        ],
+                      ],
+                    ),
+                  ),
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    if (isAppsTab)
+                      TextButton.icon(
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                        ),
+                        onPressed: controller.isReadOnly
+                            ? null
+                            : controller.selectRecommended,
+                        icon: const Icon(Icons.done_all, size: 16),
+                        label: const Text('Select Low Risk'),
+                      ),
+                    TextButton.icon(
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                      onPressed: controller.isReadOnly
+                          ? null
+                          : controller.selectAllVisible,
+                      icon: const Icon(Icons.select_all, size: 16),
+                      label: const Text('Select Visible'),
+                    ),
+                    const Spacer(),
+                    if (controller.selectedPackages.isNotEmpty)
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          foregroundColor: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        onPressed: controller.clearSelection,
+                        child: Text('clear_selection'.tr),
+                      ),
+                  ],
+                ),
+              ],
             );
           }),
         ],

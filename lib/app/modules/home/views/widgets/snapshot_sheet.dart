@@ -163,26 +163,42 @@ class _SnapshotSheetContentState extends State<_SnapshotSheetContent> {
               ),
             ],
             const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.tonalIcon(
-                onPressed: disabled ? null : _exportSnapshot,
-                icon: const Icon(Icons.copy_outlined),
-                label: const Text('Copy current snapshot JSON'),
-              ),
-            ),
-            if (_statusMessage != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                _statusMessage!,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.w600,
+            Card(
+              color: theme.colorScheme.surfaceContainerLow,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Export current state',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.tonalIcon(
+                        onPressed: disabled ? null : _exportSnapshot,
+                        icon: const Icon(Icons.copy_outlined),
+                        label: const Text('Copy current snapshot JSON'),
+                      ),
+                    ),
+                    if (_statusMessage != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        _statusMessage!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-            ],
-            const SizedBox(height: 14),
-            const Divider(height: 1),
+            ),
             const SizedBox(height: 12),
             Row(
               children: [
