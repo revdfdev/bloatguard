@@ -81,6 +81,13 @@ class FakeDeviceProvider implements DeviceProvider {
         stderr: '',
       );
     }
+    if (command == 'pm list packages -e com.google.android.youtube') {
+      return const ShellResult(
+        exitCode: 0,
+        stdout: 'package:com.google.android.youtube\n',
+        stderr: '',
+      );
+    }
     if (command.startsWith('dumpsys usagestats')) {
       return const ShellResult(
         exitCode: 0,
@@ -136,13 +143,15 @@ void main() {
     );
 
     await repo.performAction(disabledPkg, DebloatAction.restore);
-    expect(provider.commands.last, 'pm enable com.google.android.youtube');
+    expect(provider.commands, contains('pm enable com.google.android.youtube'));
 
     final uninstalledSys = disabledPkg.copyWith(status: PackageStatus.uninstalledSystem);
     await repo.performAction(uninstalledSys, DebloatAction.restore);
     expect(
-      provider.commands.last,
-      'cmd package install-existing com.google.android.youtube && pm enable com.google.android.youtube',
+      provider.commands,
+      contains(
+        'cmd package install-existing com.google.android.youtube && pm enable com.google.android.youtube',
+      ),
     );
   });
 

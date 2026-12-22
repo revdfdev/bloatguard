@@ -207,7 +207,53 @@ class BloatRepository {
             : result.combinedOutput,
       );
     }
+    final expected = switch (action) {
+      DebloatAction.disable => PackageStatus.disabled,
+      DebloatAction.uninstallUser0 => PackageStatus.uninstalledSystem,
+      DebloatAction.uninstallUserApp => PackageStatus.notInstalled,
+      DebloatAction.restore => PackageStatus.enabled,
+    };
+    await _verifyPackageStatus(name, expected);
     return result;
+  }
+
+  Future<void> _verifyPackageStatus(
+    String packageName,
+    PackageStatus expected,
+  ) async {
+    Future<bool> isInFlag(String flag) async {
+      final cmd = 'pm list packages $flag $packageName';
+      final res = await _provider.runShell(cmd);
+      if (!res.isSuccess) {
+        final detail = res.combinedOutput.isEmpty
+            ? 'exit ${res.exitCode}'
+            : res.combinedOutput;
+        throw DeviceException(
+          'Action ran, but failed to verify state for $packageName ($cmd: $detail).',
+        );
+      }
+      return res.stdout
+          .split('\n')
+          .map((line) => line.trim())
+          .any((line) => line == 'package:$packageName');
+    }
+
+    final PackageStatus actual;
+    if (await isInFlag('-e')) {
+      actual = PackageStatus.enabled;
+    } else if (await isInFlag('-d')) {
+      actual = PackageStatus.disabled;
+    } else if (await isInFlag('-u')) {
+      actual = PackageStatus.uninstalledSystem;
+    } else {
+      actual = PackageStatus.notInstalled;
+    }
+
+    if (actual != expected) {
+      throw DeviceException(
+        'Command exited 0 but $packageName is ${actual.name} (expected ${expected.name}).',
+      );
+    }
   }
 
   Future<({Set<String> packages, FailedQuery? failure})> _queryPackageSet(
