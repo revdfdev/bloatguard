@@ -1,16 +1,23 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 
 import '../models/bloat_entry.dart';
 import '../providers/device_provider.dart';
+import '../providers/uad_ng_provider.dart';
 
 /// Loads the bloat catalog and executes package queries/actions on the device.
 class BloatRepository {
-  BloatRepository(this._provider);
+  BloatRepository(this._provider, {UadNgProvider? uadNgProvider})
+      : _uadNgProvider = uadNgProvider ?? UadNgProvider();
 
   final DeviceProvider _provider;
+  final UadNgProvider _uadNgProvider;
   List<BloatCatalogEntry>? _cachedCatalog;
+
+  final RxString catalogSourceLabel = 'Bundled catalog'.obs;
+  final RxInt catalogVersion = 0.obs;
 
   static final RegExp _safePackageRegex = RegExp(r'^[a-zA-Z0-9._-]+$');
 
@@ -21,7 +28,23 @@ class BloatRepository {
     _cachedCatalog = decoded
         .map((e) => BloatCatalogEntry.fromJson(e as Map<String, dynamic>))
         .toList(growable: false);
+    catalogSourceLabel.value = 'Bundled (${_cachedCatalog!.length} entries)';
     return _cachedCatalog!;
+  }
+
+  Future<UadNgSyncResult> syncUadNgCatalog() async {
+    final bundled = _cachedCatalog ?? await loadCatalog();
+    final bundledByPkg = {
+      for (final entry in bundled) entry.packageName: entry,
+    };
+    final result = await _uadNgProvider.fetchCatalog(
+      bundledByPkg: bundledByPkg,
+    );
+    _cachedCatalog = result.entries;
+    catalogSourceLabel.value =
+        'UAD-ng (${result.sourceVersion}, ${result.entries.length} entries)';
+    catalogVersion.value++;
+    return result;
   }
 
   Future<DeviceInfo> fetchDeviceInfo() async {
