@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../../../core/widgets/shield_graphic.dart';
 import '../../../data/models/bloat_entry.dart';
 import '../controllers/home_controller.dart';
+import 'widgets/action_confirm_dialog.dart';
 import 'widgets/package_detail_sheet.dart';
 import 'widgets/package_tile.dart';
 
@@ -306,56 +307,15 @@ class HomeView extends GetView<HomeController> {
     DebloatAction? overrideAction,
     required Future<void> Function() onConfirm,
   }) async {
-    final hasCaution = packages.any((p) => p.safety == SafetyLevel.caution);
-    final actionName = _actionLabel(
-      overrideAction ?? controller.actionForPackage(packages.first),
+    if (packages.isEmpty) return;
+    final action = overrideAction ?? controller.actionForPackage(packages.first);
+    final confirmed = await showActionConfirmDialog(
+      context,
+      packages: packages,
+      action: action,
+      isRecoverTab: controller.activeTab.value == 1,
     );
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('confirm_title'.tr),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('$actionName ${packages.length} package(s):'),
-              const SizedBox(height: 8),
-              ...packages.take(8).map(
-                    (p) => Text(
-                      '• ${p.name} (${p.packageName})',
-                      style: Theme.of(ctx).textTheme.bodySmall,
-                    ),
-                  ),
-              if (packages.length > 8)
-                Text('...and ${packages.length - 8} more'),
-              if (hasCaution && controller.activeTab.value != 1) ...[
-                const SizedBox(height: 12),
-                Text(
-                  'Caution: install and set a replacement app first.',
-                  style: TextStyle(
-                    color: Theme.of(ctx).colorScheme.error,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text('confirm_cancel'.tr),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text('confirm_proceed'.tr),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true) {
+    if (confirmed) {
       await onConfirm();
     }
   }

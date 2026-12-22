@@ -35,6 +35,16 @@ class AppTranslations extends Translations {
           'confirm_title': 'Confirm',
           'confirm_cancel': 'Cancel',
           'confirm_proceed': 'Apply',
+          'confirm_desc_disable':
+              'Disable keeps app data and can be reversed from Recover.',
+          'confirm_desc_uninstall_system':
+              'System apps are removed for user 0 via pm uninstall -k --user 0 (data kept; restorable from Recover).',
+          'confirm_desc_uninstall_user':
+              'User apps are permanently uninstalled with their data.',
+          'confirm_desc_restore':
+              'Restore re-installs missing system apps and re-enables disabled ones.',
+          'confirm_bulk_uninstall_ack':
+              'I reviewed this list and understand uninstalling is different from disabling.',
           'unsafe_blocked': 'Protected system package.',
           'selected_count': '@count selected',
           'clear_selection': 'Clear',
