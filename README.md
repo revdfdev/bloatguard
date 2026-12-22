@@ -76,6 +76,12 @@ See [CHANGELOG.md](CHANGELOG.md).
 ## Privacy & Trackers
 Zero analytics. Zero ads. Zero crash-reporting SDKs. Zero background network calls. Network access occurs only when you manually tap **Sync UAD-ng package list** (HTTPS fetch of `uad_lists.json` from GitHub). All preferences stay encrypted on-device via `flutter_secure_storage`.
 
+## Roadmap (v1.2+)
+- **Direct Shizuku binder fast path (Android):** add an optional typed Kotlin path using `ShizukuBinderWrapper` + `IPackageManager` for faster scans and typed return codes, while keeping `AdbDeviceProvider` on `pm` for Desktop.
+- **Multi-user / work profile picker UI:** expose `fetchAndroidUsers()` and `--user <id>` switching directly in the Home/Settings UI.
+- **Persistent offline UAD-ng cache:** save synced `uad_lists.json` to disk across app restarts.
+- **Native snapshot file import/export:** save and open `.json` snapshot files alongside clipboard copy/paste.
+
 ## Building from Source
 - Flutter `3.50.1` (stable) + Android SDK
 - Run tests: `flutter test`
