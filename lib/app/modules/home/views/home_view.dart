@@ -60,11 +60,35 @@ class HomeView extends GetView<HomeController> {
 
         final items = controller.filteredPackages;
         final isRecoverTab = controller.activeTab.value == 1;
+        final isReadOnly = controller.isReadOnly;
+        final isFailedScan = controller.scanStatus.value == ScanStatus.failed;
+        if (isFailedScan) {
+          return _ConnectionPrompt(
+            message: controller.errorMessage.value ??
+                'scan_failed_title'.tr,
+            isDesktop: controller.isDesktop,
+            onRetry: controller.refreshAll,
+            onRequestShizuku: controller.requestShizuku,
+            onOpenSetup: controller.openSetupGuide,
+          );
+        }
         final listPane = Column(
           children: [
             _FilterBar(controller: controller),
             const Divider(height: 1),
-            if (controller.errorMessage.value != null)
+            if (controller.scanStatus.value == ScanStatus.partial)
+              MaterialBanner(
+                content: Text(
+                  '${'scan_partial_readonly'.tr}\n${controller.failedQueries.map((q) => q.displayLine).join('\n')}',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: controller.refreshAll,
+                    child: Text('retry'.tr),
+                  ),
+                ],
+              )
+            else if (controller.errorMessage.value != null)
               MaterialBanner(
                 content: Text(controller.errorMessage.value!),
                 actions: [
@@ -96,6 +120,7 @@ class HomeView extends GetView<HomeController> {
                             iconBytes: iconBytes,
                             selected: isSelected,
                             isRecoverTab: isRecoverTab,
+                            actionsDisabled: isReadOnly,
                             actionTooltip: actionLabel,
                             actionIcon: actionIcon,
                             onTapDetails: () {
@@ -107,6 +132,7 @@ class HomeView extends GetView<HomeController> {
                                   package: pkg,
                                   iconBytes: iconBytes,
                                   isRecoverTab: isRecoverTab,
+                                  actionsDisabled: isReadOnly,
                                   actionLabel: actionLabel,
                                   actionIcon: actionIcon,
                                   onAction: () => _confirmAndRun(
@@ -168,6 +194,7 @@ class HomeView extends GetView<HomeController> {
                           package: focused,
                           iconBytes: controller.appIcons[focused.packageName],
                           isRecoverTab: isRecoverTab,
+                          actionsDisabled: isReadOnly,
                           actionLabel: _actionLabel(
                             controller.actionForPackage(focused),
                           ),
@@ -467,12 +494,16 @@ class _FilterBar extends StatelessWidget {
                 ActionChip(
                   avatar: const Icon(Icons.done_all, size: 16),
                   label: const Text('Select Recommended'),
-                  onPressed: controller.selectRecommended,
+                  onPressed: controller.isReadOnly
+                      ? null
+                      : controller.selectRecommended,
                 ),
               ActionChip(
                 avatar: const Icon(Icons.select_all, size: 16),
                 label: const Text('Select Visible'),
-                onPressed: controller.selectAllVisible,
+                onPressed: controller.isReadOnly
+                    ? null
+                    : controller.selectAllVisible,
               ),
               if (controller.selectedPackages.isNotEmpty)
                 ActionChip(

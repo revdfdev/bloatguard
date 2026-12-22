@@ -24,6 +24,40 @@ enum PackageStatus {
   notInstalled,
 }
 
+enum ScanStatus {
+  complete,
+  partial,
+  failed,
+}
+
+class FailedQuery {
+  const FailedQuery({
+    required this.command,
+    required this.exitCode,
+    required this.message,
+  });
+
+  final String command;
+  final int exitCode;
+  final String message;
+
+  String get displayLine => '$command ($message)';
+}
+
+class ScanResult {
+  const ScanResult({
+    required this.packages,
+    required this.status,
+    required this.failedQueries,
+  });
+
+  final List<DevicePackage> packages;
+  final ScanStatus status;
+  final List<FailedQuery> failedQueries;
+
+  bool get isComplete => status == ScanStatus.complete;
+}
+
 enum DebloatAction {
   disable,
   uninstallUser0,

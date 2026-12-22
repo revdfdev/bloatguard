@@ -51,18 +51,41 @@ class BloatRepository {
   }
 
   /// Queries all packages on the device and merges them with the catalog.
-  Future<List<DevicePackage>> scanDevicePackages({
+  Future<ScanResult> scanDevicePackages({
     bool includeUnlistedSystem = false,
   }) async {
     final catalog = await loadCatalog();
+    final failedQueries = <FailedQuery>[];
+    var requiredCount = 4;
 
-    final enabledSet = await _queryPackageSet('pm list packages -e');
-    final disabledSet = await _queryPackageSet('pm list packages -d');
-    final userSet = await _queryPackageSet('pm list packages -3');
-    final systemSet =
-        includeUnlistedSystem ? await _queryPackageSet('pm list packages -s') : const <String>{};
+    Future<Set<String>> runRequired(String cmd) async {
+      final res = await _queryPackageSet(cmd);
+      if (res.failure != null) {
+        failedQueries.add(res.failure!);
+      }
+      return res.packages;
+    }
+
+    final enabledSet = await runRequired('pm list packages -e');
+    final disabledSet = await runRequired('pm list packages -d');
+    final userSet = await runRequired('pm list packages -3');
     final allInstalledIncludingUninstalled =
-        await _queryPackageSet('pm list packages -u');
+        await runRequired('pm list packages -u');
+
+    var systemSet = const <String>{};
+    if (includeUnlistedSystem) {
+      requiredCount++;
+      systemSet = await runRequired('pm list packages -s');
+    }
+
+    if (failedQueries.length == requiredCount) {
+      return ScanResult(
+        packages: const [],
+        status: ScanStatus.failed,
+        failedQueries: List.unmodifiable(failedQueries),
+      );
+    }
+
     final lastUsedMap = await _queryUsageTimestamps();
 
     final unlistedPkgs = <String>[
@@ -150,7 +173,11 @@ class BloatRepository {
       }
     }
 
-    return items;
+    return ScanResult(
+      packages: items,
+      status: failedQueries.isEmpty ? ScanStatus.complete : ScanStatus.partial,
+      failedQueries: List.unmodifiable(failedQueries),
+    );
   }
 
   Future<Map<String, Uint8List>> fetchAppIcons(List<String> packages) =>
@@ -183,15 +210,42 @@ class BloatRepository {
     return result;
   }
 
-  Future<Set<String>> _queryPackageSet(String cmd) async {
-    final res = await _provider.runShell(cmd);
-    if (!res.isSuccess) return const {};
-    return res.stdout
-        .split('\n')
-        .map((line) => line.trim())
-        .where((line) => line.startsWith('package:'))
-        .map((line) => line.substring('package:'.length))
-        .toSet();
+  Future<({Set<String> packages, FailedQuery? failure})> _queryPackageSet(
+    String cmd,
+  ) async {
+    try {
+      final res = await _provider.runShell(cmd);
+      if (!res.isSuccess) {
+        final msg = res.combinedOutput.isEmpty
+            ? 'exit ${res.exitCode}'
+            : res.combinedOutput;
+        return (
+          packages: const <String>{},
+          failure: FailedQuery(
+            command: cmd,
+            exitCode: res.exitCode,
+            message: msg,
+          ),
+        );
+      }
+      final packages = res.stdout
+          .split('\n')
+          .map((line) => line.trim())
+          .where((line) => line.startsWith('package:'))
+          .map((line) => line.substring('package:'.length).trim())
+          .where((name) => name.isNotEmpty)
+          .toSet();
+      return (packages: packages, failure: null);
+    } on DeviceException catch (e) {
+      return (
+        packages: const <String>{},
+        failure: FailedQuery(
+          command: cmd,
+          exitCode: -1,
+          message: e.message,
+        ),
+      );
+    }
   }
 
   /// Best-effort lastTimeUsed lookup from `dumpsys usagestats`.
