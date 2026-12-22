@@ -102,7 +102,9 @@ void main() {
     final info = await repo.fetchDeviceInfo();
     expect(info.displayTitle, 'OnePlus AC2001 (Android 12)');
 
-    final items = await repo.scanDevicePackages();
+    final scan = await repo.scanDevicePackages();
+    expect(scan.status, ScanStatus.complete);
+    final items = scan.packages;
     final fb = items.firstWhere((e) => e.packageName == 'com.facebook.appmanager');
     expect(fb.status, PackageStatus.enabled);
     expect(fb.safety, SafetyLevel.recommended);

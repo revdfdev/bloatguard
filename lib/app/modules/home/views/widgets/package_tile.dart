@@ -103,6 +103,7 @@ class PackageTile extends StatelessWidget {
     this.iconBytes,
     required this.selected,
     required this.isRecoverTab,
+    this.actionsDisabled = false,
     required this.actionTooltip,
     required this.actionIcon,
     required this.onTapDetails,
@@ -114,6 +115,7 @@ class PackageTile extends StatelessWidget {
   final Uint8List? iconBytes;
   final bool selected;
   final bool isRecoverTab;
+  final bool actionsDisabled;
   final String actionTooltip;
   final IconData actionIcon;
   final VoidCallback onTapDetails;
@@ -123,7 +125,8 @@ class PackageTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isUnsafe = package.safety == SafetyLevel.unsafe && !isRecoverTab;
+    final isBlocked =
+        actionsDisabled || (package.safety == SafetyLevel.unsafe && !isRecoverTab);
 
     return Material(
       color: selected
@@ -138,7 +141,7 @@ class PackageTile extends StatelessWidget {
               Checkbox(
                 value: selected,
                 visualDensity: VisualDensity.compact,
-                onChanged: isUnsafe ? null : (_) => onToggleSelect(),
+                onChanged: isBlocked ? null : (_) => onToggleSelect(),
               ),
               PackageAvatar(package: package, iconBytes: iconBytes),
               const SizedBox(width: 10),
@@ -186,7 +189,7 @@ class PackageTile extends StatelessWidget {
               const SizedBox(width: 4),
               IconButton.filledTonal(
                 tooltip: actionTooltip,
-                onPressed: isUnsafe ? null : onAction,
+                onPressed: isBlocked ? null : onAction,
                 icon: Icon(actionIcon, size: 19),
               ),
             ],

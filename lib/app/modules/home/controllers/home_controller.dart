@@ -32,10 +32,14 @@ class HomeController extends GetxController {
   RxBool get useUninstallForSystem => _deviceService.useUninstallForSystem;
 
   final RxList<DevicePackage> allPackages = <DevicePackage>[].obs;
+  final Rx<ScanStatus> scanStatus = ScanStatus.complete.obs;
+  final RxList<FailedQuery> failedQueries = <FailedQuery>[].obs;
   final RxSet<String> selectedPackages = <String>{}.obs;
   final Rxn<DevicePackage> focusedPackage = Rxn<DevicePackage>();
   final RxMap<String, Uint8List> appIcons = <String, Uint8List>{}.obs;
   final Set<String> _loadingIcons = <String>{};
+
+  bool get isReadOnly => scanStatus.value != ScanStatus.complete;
 
   bool get isDesktop => _deviceService.isDesktop;
   bool get isConnected => _deviceService.isConnected.value;
@@ -69,17 +73,27 @@ class HomeController extends GetxController {
       final ready = await _deviceService.checkConnection();
       if (!ready) {
         allPackages.clear();
+        failedQueries.clear();
+        scanStatus.value = ScanStatus.complete;
         return;
       }
       final info = await _repository.fetchDeviceInfo();
       _deviceService.deviceInfo.value = info;
-      final pkgs = await _repository.scanDevicePackages(
+      final scan = await _repository.scanDevicePackages(
         includeUnlistedSystem: _deviceService.showUnlistedSystem.value,
       );
-      allPackages.assignAll(pkgs);
+      scanStatus.value = scan.status;
+      failedQueries.assignAll(scan.failedQueries);
+      if (scan.status == ScanStatus.failed) {
+        allPackages.clear();
+        errorMessage.value =
+            'Package scan failed: ${scan.failedQueries.map((q) => q.displayLine).join('; ')}';
+        return;
+      }
+      allPackages.assignAll(scan.packages);
       final visibleFirst =
           filteredPackages.take(24).map((p) => p.packageName).toList();
-      final rest = pkgs
+      final rest = scan.packages
           .where((p) => !visibleFirst.contains(p.packageName))
           .map((p) => p.packageName)
           .toList();
@@ -212,7 +226,20 @@ class HomeController extends GetxController {
     }).toList(growable: false);
   }
 
+  void _notifyReadOnly() {
+    if (Get.overlayContext == null) return;
+    Get.snackbar(
+      'Incomplete scan',
+      'scan_partial_readonly'.tr,
+      snackPosition: SnackPosition.BOTTOM,
+    );
+  }
+
   void toggleSelection(DevicePackage pkg) {
+    if (isReadOnly) {
+      _notifyReadOnly();
+      return;
+    }
     if (pkg.safety == SafetyLevel.unsafe && activeTab.value != 1) {
       Get.snackbar(
         pkg.name,
@@ -252,6 +279,7 @@ class HomeController extends GetxController {
   }
 
   void selectRecommended() {
+    if (isReadOnly) return;
     final targets = filteredPackages
         .where((p) => p.safety == SafetyLevel.recommended)
         .map((p) => p.packageName);
@@ -259,6 +287,7 @@ class HomeController extends GetxController {
   }
 
   void selectAllVisible() {
+    if (isReadOnly) return;
     final isRecover = activeTab.value == 1;
     final targets = filteredPackages
         .where((p) => isRecover || p.safety != SafetyLevel.unsafe)
@@ -280,6 +309,10 @@ class HomeController extends GetxController {
     DevicePackage pkg, {
     DebloatAction? overrideAction,
   }) async {
+    if (isReadOnly) {
+      _notifyReadOnly();
+      return;
+    }
     if (pkg.safety == SafetyLevel.unsafe && activeTab.value != 1) {
       Get.snackbar(
         pkg.name,
@@ -292,6 +325,7 @@ class HomeController extends GetxController {
   }
 
   Future<void> runSelectedBatch({DebloatAction? overrideAction}) async {
+    if (isReadOnly) return;
     final targets = allPackages
         .where((p) => selectedPackages.contains(p.packageName))
         .toList(growable: false);

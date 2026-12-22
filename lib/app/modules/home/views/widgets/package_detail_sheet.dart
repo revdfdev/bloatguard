@@ -14,6 +14,7 @@ class PackageDetailContent extends StatelessWidget {
     required this.package,
     this.iconBytes,
     required this.isRecoverTab,
+    this.actionsDisabled = false,
     required this.actionLabel,
     required this.actionIcon,
     required this.onAction,
@@ -22,6 +23,7 @@ class PackageDetailContent extends StatelessWidget {
   final DevicePackage package;
   final Uint8List? iconBytes;
   final bool isRecoverTab;
+  final bool actionsDisabled;
   final String actionLabel;
   final IconData actionIcon;
   final VoidCallback onAction;
@@ -30,6 +32,7 @@ class PackageDetailContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isUnsafe = package.safety == SafetyLevel.unsafe && !isRecoverTab;
+    final isBlocked = actionsDisabled || isUnsafe;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -127,9 +130,13 @@ class PackageDetailContent extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
-            onPressed: isUnsafe ? null : onAction,
+            onPressed: isBlocked ? null : onAction,
             icon: Icon(actionIcon),
-            label: Text(isUnsafe ? 'unsafe_blocked'.tr : actionLabel),
+            label: Text(
+              isUnsafe
+                  ? 'unsafe_blocked'.tr
+                  : (actionsDisabled ? 'scan_readonly_button'.tr : actionLabel),
+            ),
           ),
         ),
       ],
@@ -142,6 +149,7 @@ void showPackageDetailSheet(
   required DevicePackage package,
   Uint8List? iconBytes,
   required bool isRecoverTab,
+  bool actionsDisabled = false,
   required String actionLabel,
   required IconData actionIcon,
   required VoidCallback onAction,
@@ -156,6 +164,7 @@ void showPackageDetailSheet(
         package: package,
         iconBytes: iconBytes,
         isRecoverTab: isRecoverTab,
+        actionsDisabled: actionsDisabled,
         actionLabel: actionLabel,
         actionIcon: actionIcon,
         onAction: () {

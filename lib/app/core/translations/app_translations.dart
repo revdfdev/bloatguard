@@ -36,6 +36,10 @@ class AppTranslations extends Translations {
           'confirm_cancel': 'Cancel',
           'confirm_proceed': 'Apply',
           'unsafe_blocked': 'Protected system package.',
+          'scan_partial_readonly':
+              'Incomplete scan (read-only). Actions are disabled until all queries succeed.',
+          'scan_readonly_button': 'Read-only (incomplete scan)',
+          'scan_failed_title': 'Package scan failed. Retry to read device state.',
           'selected_count': '@count selected',
           'clear_selection': 'Clear',
           'alternative_prefix': 'Alternative: ',
