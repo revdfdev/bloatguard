@@ -1,0 +1,7 @@
+v1.1.0:
+- Package snapshots: export JSON, preview OTA/rollback diff, and re-apply safely
+- On-demand upstream UAD-ng catalog sync with offline bundled fallback
+- Scan completeness guard (read-only mode on partial scans) and post-action verification
+- Full scrollable bulk confirm dialog with explicit checkbox gate for bulk uninstall
+- New minimal adaptive shield icon (with monochrome layer) and Recover tab status pills
+- Explicit --user id support in repository layer for work profiles

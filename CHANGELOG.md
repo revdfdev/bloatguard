@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (v1.1.0)
+## v1.1.0 - 2026-12-22
 
 ### Safety & Reliability
 - **Scan completeness tracking:** Required `pm list packages` queries (`-e`, `-d`, `-3`, `-u`, and `-s` when enabled) are now tracked as `Complete`, `Partial`, or `Failed`. Failed queries are no longer treated as empty sets; partial scans show which query failed and lock the UI into read-only mode.
